@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пароль – генератор и проверка</title>
+<style>
+  html, body {
+    background: #dde8f2;
+  }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #222;
+    margin: 0;
+    padding: 30px 16px;
+  }
+  .page {
+    max-width: 660px;
+    margin: 0 auto;
+    background: #f8fbff;
+    border: 1px solid #b9cde0;
+    padding: 26px 30px 30px;
+  }
+  h1 {
+    font-size: 21px;
+    font-weight: bold;
+    margin: 0 0 4px;
+    color: #1a2b3c;
+  }
+  .lead {
+    color: #567;
+    font-size: 14px;
+    margin: 0 0 22px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #cfdded;
+  }
+  h2 {
+    font-size: 17px;
+    font-weight: bold;
+    margin: 26px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #d5e2f0;
+    color: #22364a;
+  }
+  h3 {
+    font-size: 15px;
+    margin: 14px 0 4px;
+    color: #22364a;
+  }
+  label {
+    display: block;
+    margin: 8px 0 3px;
+    font-size: 15px;
+    color: #33475c;
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="password"] {
+    width: 100%;
+    padding: 6px 8px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    border: 1px solid #b0c4d8;
+    background: #ffffff;
+    color: #1a2b3c;
+    box-sizing: border-box;
+  }
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="password"]:focus {
+    outline: 1px solid #4a7ab5;
+    border-color: #4a7ab5;
+  }
+  input[type="range"] {
+    width: 100%;
+    margin: 4px 0;
+    accent-color: #4a7ab5;
+  }
+  .inline-opts label {
+    display: inline-block;
+    margin: 0 16px 4px 0;
+    font-size: 15px;
+    color: #33475c;
+  }
+  button {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 15px;
+    padding: 6px 16px;
+    border: 1px solid #93aec8;
+    background: #eaf1f8;
+    color: #1a2b3c;
+    cursor: pointer;
+    margin: 6px 8px 0 0;
+  }
+  button:hover  { background: #dfe9f4; border-color: #7a9cbd; }
+  button:active { background: #d3e0ee; }
+  .out {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #c5d6e7;
+    background: #ffffff;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 16px;
+    color: #1a2b3c;
+    word-break: break-all;
+    min-height: 22px;
+    white-space: pre-wrap;
+  }
+  .note {
+    font-size: 14px;
+    color: #567;
+    margin-top: 6px;
+  }
+  .meter {
+    height: 6px;
+    background: #e2ebf4;
+    border: 1px solid #c5d6e7;
+    margin-top: 10px;
+  }
+  .meter > div {
+    height: 100%;
+    width: 0;
+    background: #aab;
+    transition: width .2s, background .2s;
+  }
+  .status {
+    font-weight: bold;
+    margin-top: 8px;
+    font-size: 15px;
+    color: #445;
+  }
+  ul.checks {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0 0;
+    font-size: 14.5px;
+    columns: 2;
+  }
+  ul.checks li { margin: 2px 0; }
+  ul.checks .yes { color: #2a6b2a; }
+  ul.checks .no  { color: #a33; }
+  ul.tips {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    font-size: 14.5px;
+    color: #445;
+  }
+  details {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  details summary {
+    cursor: pointer;
+    color: #33587a;
+  }
+  .words {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #33475c;
+  }
+  .words span {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 0 3px 3px 0;
+    border: 1px solid #cfdded;
+    background: #f0f6fc;
+  }
+  .memo ul {
+    margin: 4px 0;
+    padding-left: 22px;
+    font-size: 15px;
+    color: #33475c;
+  }
+  .memo li { margin: 2px 0; }
+  .footer {
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid #d5e2f0;
+    font-size: 13px;
+    color: #678;
+  }
+  .row { margin-top: 10px; }
+  .grid2 {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  .grid2 > div { flex: 1 1 160px; }
+  @media (max-width: 480px) {
+    ul.checks { columns: 1; }
+    .page { padding: 18px 16px 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Пароль – генератор и проверка</h1>
+  <p class="lead">
+    Все вычисления выполняются в браузере. Страница не делает сетевых запросов
+    и ничего не сохраняет.
+  </p>
+
+  <!-- ГЕНЕРАТОР -->
+  <h2>1. Сгенерировать пароль</h2>
+
+  <label for="lenRange">Длина: <span id="lenOut">20</span></label>
+  <input type="range" id="lenRange" min="8" max="64" value="20">
+  <input type="number" id="lenNum" min="8" max="64" value="20">
+
+  <div class="inline-opts row">
+    <label><input type="checkbox" id="optUpper" checked> Заглавные</label>
+    <label><input type="checkbox" id="optLower" checked> Строчные</label>
+    <label><input type="checkbox" id="optDigits" checked> Цифры</label>
+    <label><input type="checkbox" id="optSymbols" checked> Символы</label>
+    <label><input type="checkbox" id="optNoAmbig" checked> Без похожих</label>
+  </div>
+
+  <div class="row">
+    <button id="btnGen">Сгенерировать</button>
+    <button id="btnCopyGen">Копировать</button>
+  </div>
+
+  <div class="out" id="genOut">&nbsp;</div>
+  <div class="note" id="genNote"></div>
+
+  <!-- ПАРОЛЬНАЯ ФРАЗА -->
+  <h2>2. Парольная фраза из словаря</h2>
+
+  <label for="wordRange">Слов: <span id="wordOut">4</span></label>
+  <input type="range" id="wordRange" min="3" max="10" value="4">
+
+  <div class="inline-opts row">
+    <label><input type="checkbox" id="optCap" checked> С заглавной</label>
+    <label><input type="checkbox" id="optNum" checked> Добавить число</label>
+    <label><input type="checkbox" id="optSym"> Добавить символ</label>
+  </div>
+
+  <div class="row">
+    <button id="btnPhrase">Сгенерировать фразу</button>
+    <button id="btnCopyPhrase">Копировать</button>
+  </div>
+
+  <div class="out" id="phraseOut">&nbsp;</div>
+  <div class="note" id="phraseNote"></div>
+
+  <details>
+    <summary>Показать словарь (<span id="dictCount"></span>)</summary>
+    <div class="words" id="dictList"></div>
+  </details>
+
+  <!-- ПРОВЕРКА -->
+  <h2>3. Проверить пароль</h2>
+
+  <label for="checkInput">Введите пароль</label>
+  <div class="grid2">
+    <div>
+      <input type="password" id="checkInput" autocomplete="off" spellcheck="false">
+    </div>
+    <div style="flex:0 0 auto">
+      <button id="btnShow">Показать</button>
+    </div>
+  </div>
+
+  <div class="meter"><div id="meterFill"></div></div>
+  <div class="status" id="statusText">—</div>
+  <div class="note" id="entropyNote"></div>
+
+  <ul class="checks" id="checksList"></ul>
+  <ul class="tips" id="tipsList"></ul>
+
+  <!-- ПАМЯТКА -->
+  <h2>4. Памятка</h2>
+  <div class="memo">
+    <h3>Основные правила</h3>
+    <ul>
+      <li>Длина важнее сложности: 16+ символов надёжнее короткого «сложного».</li>
+      <li>Для каждого сервиса — свой пароль.</li>
+      <li>Не используйте имена, даты рождения, клички, номера телефонов.</li>
+      <li>Избегайте шаблонов: qwerty, 123456, password, abc123.</li>
+      <li>Меняйте пароль при подозрении на утечку, а не по расписанию.</li>
+    </ul>
+
+    <h3>Как придумать</h3>
+    <ul>
+      <li>Парольная фраза из 4–6 случайных слов плюс число или символ.</li>
+      <li>Используйте генератор или менеджер паролей.</li>
+      <li>Замены o→0, a→@ взламываются автоматически — не полагайтесь на них.</li>
+      <li>Не используйте один пароль с приставкой названия сайта.</li>
+    </ul>
+
+    <h3>Хранение</h3>
+    <ul>
+      <li>Менеджер паролей — самый надёжный способ хранения.</li>
+      <li>Главный пароль менеджера — длинная фраза из 6+ слов.</li>
+      <li>Не храните пароли в заметках, мессенджерах и на бумажках.</li>
+    </ul>
+
+    <h3>Дополнительно</h3>
+    <ul>
+      <li>Включите двухфакторную аутентификацию, где это возможно.</li>
+      <li>Предпочитайте приложение-аутентификатор или аппаратный ключ, а не SMS.</li>
+      <li>Не отправляйте пароли в мессенджерах и по почте.</li>
+    </ul>
+
+    <h3>Если пароль мог утечь</h3>
+    <ul>
+      <li>Смените его на всех сервисах, где он использовался.</li>
+      <li>Проверьте двухфакторную аутентификацию и активные сессии.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    Файл можно открыть офлайн. Проверка отсутствия запросов: DevTools → Network.
+  </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* -------- Словарь безопасных слов -------- */
+const SAFE_WORDS = [
+  "бамбук", "ветер", "гавань", "дельфин", "ёж", "жаворонок", "зебра",
+  "ирис", "камень", "лилия", "море", "нарцисс", "облако", "парус",
+  "радуга", "сосна", "туман", "улитка", "фрегат", "холм", "цапля",
+  "чайка", "шмель", "щука", "эхо", "юнга", "якорь",
+  "алый", "белый", "весенний", "горный", "далёкий", "жёлтый",
+  "зелёный", "искристый", "лёгкий", "морской", "нежный", "огненный",
+  "полярный", "рассветный", "северный", "тихий", "утренний", "хрустальный",
+  "бежит", "звенит", "летит", "мечтает", "поёт", "сверкает", "шепчет"
+];
+
+/* -------- Криптостойкий ГСЧ -------- */
+function rndInt(maxExclusive) {
+  if (maxExclusive <= 0) throw new Error("range");
+  const limit = Math.floor(0xFFFFFFFF / maxExclusive) * maxExclusive;
+  const buf = new Uint32Array(1);
+  let v;
+  do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+  return v % maxExclusive;
+}
+function pick(arr) { return arr[rndInt(arr.length)]; }
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = rndInt(i + 1);
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* -------- Символы -------- */
+const SYMBOLS = "!@#$%^&*()-_=+[]{};:,.?/";
+const AMBIG = new Set("Il1O0o|`'\"");
+
+function buildPools(o) {
+  let pools = [];
+  if (o.upper)   pools.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+  if (o.lower)   pools.push("abcdefghijklmnopqrstuvwxyz");
+  if (o.digits)  pools.push("0123456789");
+  if (o.symbols) pools.push(SYMBOLS);
+  if (o.noAmbig) {
+    pools = pools.map(p => [...p].filter(c => !AMBIG.has(c)).join("")).filter(p => p);
+  }
+  if (!pools.length) throw new Error("Выберите хотя бы один тип символов");
+  return pools;
+}
+
+function makePassword(len, o) {
+  if (len < 8 || len > 256) throw new Error("Длина должна быть от 8 до 256");
+  const pools = buildPools(o);
+  const all = pools.join("");
+  const chars = pools.map(p => pick(p));
+  while (chars.length < len) chars.push(pick(all));
+  return shuffle(chars).join("");
+}
+
+function makePhrase(n, o) {
+  if (n < 3 || n > 12) throw new Error("Число слов от 3 до 12");
+  let ws = [];
+  for (let i = 0; i < n; i++) ws.push(pick(SAFE_WORDS));
+  if (o.cap) ws = ws.map(w => w.charAt(0).toUpperCase() + w.slice(1));
+  let s = ws.join("-");
+  if (o.num) s += "-" + (rndInt(9000) + 1000);
+  if (o.sym) s += pick("!@#$%^&*?");
+  return s;
+}
+
+/* -------- Оценка стойкости -------- */
+const PATTERNS = [/^[a-z]+$/, /^\d+$/, /^[a-z]+\d+$/, /^\d+[a-z]+$/];
+
+function entropyBits(pwd) {
+  if (!pwd) return 0;
+  const lo = /[a-z]/.test(pwd);
+  const up = /[A-Z]/.test(pwd);
+  const dg = /\d/.test(pwd);
+  const sy = /[^A-Za-z0-9]/.test(pwd);
+
+  let pool = 0;
+  if (lo) pool += 26;
+  if (up) pool += 26;
+  if (dg) pool += 10;
+  if (sy) pool += SYMBOLS.length;
+  pool = Math.max(pool, 1);
+
+  const raw = pwd.length * Math.log2(pool);
+  const uniq = new Set(pwd).size / pwd.length;
+  const kRep = uniq > 0.7 ? 1 : uniq + 0.3;
+
+  let kPat = 1;
+  for (const r of PATTERNS) if (r.test(pwd)) { kPat = 0.5; break; }
+
+  const low = pwd.toLowerCase();
+  for (const seq of ["abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop"]) {
+    for (let i = 0; i <= seq.length - 3; i++) {
+      if (low.indexOf(seq.slice(i, i + 3)) !== -1) { kPat *= 0.7; break; }
+    }
+  }
+  return Math.max(raw * kRep * kPat, 0);
+}
+
+function strength(bits) {
+  if (bits < 28)  return { t: "Очень слабый",   c: "#b83a3a", p: 12 };
+  if (bits < 40)  return { t: "Слабый",         c: "#c47a2a", p: 28 };
+  if (bits < 60)  return { t: "Средний",        c: "#b09a20", p: 52 };
+  if (bits < 80)  return { t: "Надёжный",       c: "#2e7d32", p: 72 };
+  if (bits < 100) return { t: "Очень надёжный", c: "#1e6e28", p: 88 };
+  return { t: "Отличный", c: "#155724", p: 100 };
+}
+
+function crackTime(bits) {
+  const combos = Math.pow(2, bits);
+  let sec = combos / 1e10;
+  if (!isFinite(sec) || sec > 1e18) return "практически вечность";
+  if (sec < 60) return Math.round(sec) + " сек";
+  const units = [[60, "мин"], [60, "ч"], [24, "дн"], [365, "лет"], [1000, "веков"]];
+  let v = sec, last = "сек";
+  for (const u of units) {
+    v /= u[0]; last = u[1];
+    if (v < u[0]) break;
+  }
+  if (v > 1e9) return "практически вечность";
+  return v.toFixed(1) + " " + last;
+}
+
+/* -------- UI: генератор -------- */
+const lenRange = document.getElementById("lenRange");
+const lenNum   = document.getElementById("lenNum");
+const lenOut   = document.getElementById("lenOut");
+
+function setLen(v) {
+  v = Math.max(8, Math.min(64, parseInt(v, 10) || 20));
+  lenRange.value = v; lenNum.value = v; lenOut.textContent = v;
+}
+lenRange.addEventListener("input", e => setLen(e.target.value));
+lenNum.addEventListener("input",  e => setLen(e.target.value));
+
+const genOut  = document.getElementById("genOut");
+const genNote = document.getElementById("genNote");
+
+document.getElementById("btnGen").addEventListener("click", function () {
+  try {
+    const pwd = makePassword(parseInt(lenRange.value, 10), {
+      upper:   document.getElementById("optUpper").checked,
+      lower:   document.getElementById("optLower").checked,
+      digits:  document.getElementById("optDigits").checked,
+      symbols: document.getElementById("optSymbols").checked,
+      noAmbig: document.getElementById("optNoAmbig").checked
+    });
+    genOut.textContent = pwd;
+    const b = entropyBits(pwd);
+    const s = strength(b);
+    genNote.textContent = "Энтропия ~" + b.toFixed(1) + " бит · " +
+                          s.t + " · перебор: " + crackTime(b);
+  } catch (e) {
+    genOut.textContent = "Ошибка: " + e.message;
+    genNote.textContent = "";
+  }
+});
+
+document.getElementById("btnCopyGen").addEventListener("click", async function () {
+  const t = genOut.textContent.trim();
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); genNote.textContent = "Скопировано."; }
+  catch { genNote.textContent = "Выделите пароль вручную."; }
+});
+
+/* -------- UI: фраза -------- */
+const wordRange = document.getElementById("wordRange");
+const wordOut   = document.getElementById("wordOut");
+wordRange.addEventListener("input", e => { wordOut.textContent = e.target.value; });
+
+const phraseOut  = document.getElementById("phraseOut");
+const phraseNote = document.getElementById("phraseNote");
+
+document.getElementById("btnPhrase").addEventListener("click", function () {
+  try {
+    const n = parseInt(wordRange.value, 10);
+    const s = makePhrase(n, {
+      cap: document.getElementById("optCap").checked,
+      num: document.getElementById("optNum").checked,
+      sym: document.getElementById("optSym").checked
+    });
+    phraseOut.textContent = s;
+    const b = n * Math.log2(SAFE_WORDS.length);
+    const st = strength(b);
+    phraseNote.textContent = "Энтропия ~" + b.toFixed(1) + " бит (" +
+      n + " слов из " + SAFE_WORDS.length + ") · " + st.t +
+      " · перебор: " + crackTime(b);
+  } catch (e) {
+    phraseOut.textContent = "Ошибка: " + e.message;
+    phraseNote.textContent = "";
+  }
+});
+
+document.getElementById("btnCopyPhrase").addEventListener("click", async function () {
+  const t = phraseOut.textContent.trim();
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); phraseNote.textContent = "Скопировано."; }
+  catch { phraseNote.textContent = "Выделите фразу вручную."; }
+});
+
+/* -------- UI: словарь -------- */
+document.getElementById("dictCount").textContent = SAFE_WORDS.length;
+const dictList = document.getElementById("dictList");
+SAFE_WORDS.forEach(function (w) {
+  const s = document.createElement("span");
+  s.textContent = w;
+  dictList.appendChild(s);
+});
+
+/* -------- UI: проверка -------- */
+const checkInput = document.getElementById("checkInput");
+const btnShow    = document.getElementById("btnShow");
+const meterFill  = document.getElementById("meterFill");
+const statusText = document.getElementById("statusText");
+const entropyNote= document.getElementById("entropyNote");
+const checksList = document.getElementById("checksList");
+const tipsList   = document.getElementById("tipsList");
+
+btnShow.addEventListener("click", function () {
+  const hidden = checkInput.type === "password";
+  checkInput.type = hidden ? "text" : "password";
+  btnShow.textContent = hidden ? "Скрыть" : "Показать";
+});
+
+function renderChecks(p) {
+  const items = [
+    [p.length >= 12, "Длина 12+"],
+    [/[a-z]/.test(p), "Строчные"],
+    [/[A-Z]/.test(p), "Заглавные"],
+    [/\d/.test(p), "Цифры"],
+    [/[^A-Za-z0-9]/.test(p), "Символы"],
+    [new Set(p).size >= p.length * 0.6, "Мало повторов"]
+  ];
+  checksList.innerHTML = "";
+  items.forEach(function (it) {
+    const li = document.createElement("li");
+    li.className = it[0] ? "yes" : "no";
+    li.textContent = (it[0] ? "✓ " : "✗ ") + it[1];
+    checksList.appendChild(li);
+  });
+}
+
+function renderTips(p) {
+  const t = [];
+  if (p.length < 12) t.push("Увеличьте длину до 12+ символов.");
+  if (!/[A-Z]/.test(p)) t.push("Добавьте заглавные буквы.");
+  if (!/\d/.test(p)) t.push("Добавьте цифры.");
+  if (!/[^A-Za-z0-9]/.test(p)) t.push("Добавьте спецсимволы.");
+  if (new Set(p).size < p.length * 0.6) t.push("Слишком много повторов.");
+  tipsList.innerHTML = "";
+  if (!p) return;
+  if (!t.length) {
+    const li = document.createElement("li");
+    li.textContent = "Соответствует базовым рекомендациям.";
+    tipsList.appendChild(li);
+    return;
+  }
+  t.forEach(function (x) {
+    const li = document.createElement("li");
+    li.textContent = x;
+    tipsList.appendChild(li);
+  });
+}
+
+checkInput.addEventListener("input", function () {
+  const p = checkInput.value;
+  if (!p) {
+    meterFill.style.width = "0";
+    meterFill.style.background = "#aab";
+    statusText.textContent = "—";
+    statusText.style.color = "#445";
+    entropyNote.textContent = "";
+    checksList.innerHTML = "";
+    tipsList.innerHTML = "";
+    return;
+  }
+  const b = entropyBits(p);
+  const s = strength(b);
+  meterFill.style.width = s.p + "%";
+  meterFill.style.background = s.c;
+  statusText.textContent = s.t;
+  statusText.style.color = s.c;
+  entropyNote.textContent = "Энтропия ~" + b.toFixed(1) + " бит · перебор (10¹⁰/с): " + crackTime(b);
+  renderChecks(p);
+  renderTips(p);
+});
+</script>
+</body>
+</html>
