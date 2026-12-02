@@ -2,15 +2,16 @@
 
 // Набор слов для генерации парольных фраз
 const WORD_LIST = [
-  "бамбук", "ветер", "гавань", "дельфин", "ёж", "жаворонок", "зебра",
-  "ирис", "камень", "лилия", "море", "нарцисс", "облако", "парус",
-  "радуга", "сосна", "туман", "улитка", "фрегат", "холм", "цапля",
-  "чайка", "шмель", "щука", "эхо", "юнга", "якорь",
-  "алый", "белый", "весенний", "горный", "далёкий", "жёлтый",
-  "зелёный", "искристый", "лёгкий", "морской", "нежный", "огненный",
-  "полярный", "рассветный", "северный", "тихий", "утренний", "хрустальный",
-  "бежит", "звенит", "летит", "мечтает", "поёт", "сверкает", "шепчет"
+  "bamboo", "wind", "harbor", "dolphin", "hedgehog", "lark", "zebra",
+  "iris", "stone", "lily", "ocean", "daffodil", "cloud", "sail",
+  "rainbow", "pine", "mist", "snail", "frigate", "hill", "heron",
+  "gull", "bumblebee", "pike", "echo", "cabin", "anchor",
+  "crimson", "white", "spring", "mountain", "distant", "amber",
+  "emerald", "sparkling", "gentle", "marine", "tender", "fiery",
+  "polar", "dawn", "northern", "quiet", "morning", "crystal",
+  "runs", "rings", "flies", "dreams", "sings", "shines", "whispers"
 ];
+
 
 const SPECIAL_CHARS = "!@#$%^&*()-_=+[]{};:,.?/";
 const SIMILAR_CHARS = new Set("Il1O0o|`'\"");
